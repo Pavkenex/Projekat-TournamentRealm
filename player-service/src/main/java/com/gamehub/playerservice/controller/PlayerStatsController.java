@@ -4,18 +4,16 @@ import com.gamehub.playerservice.dto.PlayerStatsResponse;
 import com.gamehub.playerservice.dto.UpdateStatsRequest;
 import com.gamehub.playerservice.service.PlayerStatsService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/stats")
+@RequiredArgsConstructor
 public class PlayerStatsController {
 
     private final PlayerStatsService playerStatsService;
-
-    public PlayerStatsController(PlayerStatsService playerStatsService) {
-        this.playerStatsService = playerStatsService;
-    }
 
     @GetMapping("/player/{playerId}")
     public ResponseEntity<PlayerStatsResponse> getPlayerStats(@PathVariable("playerId") Long playerId) {

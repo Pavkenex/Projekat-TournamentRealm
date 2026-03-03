@@ -4,18 +4,16 @@ import com.gamehub.playerservice.dto.PlayerRegistrationRequest;
 import com.gamehub.playerservice.dto.PlayerResponse;
 import com.gamehub.playerservice.service.PlayerService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/players")
+@RequiredArgsConstructor
 public class PlayerController {
 
     private final PlayerService playerService;
-
-    public PlayerController(PlayerService playerService) {
-        this.playerService = playerService;
-    }
 
     @PostMapping("/register")
     public ResponseEntity<PlayerResponse> registerPlayer(@Valid @RequestBody PlayerRegistrationRequest request) {

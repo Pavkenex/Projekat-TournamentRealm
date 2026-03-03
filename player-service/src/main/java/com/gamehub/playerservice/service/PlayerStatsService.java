@@ -6,10 +6,12 @@ import com.gamehub.playerservice.entity.PlayerStats;
 import com.gamehub.playerservice.exception.PlayerNotFoundException;
 import com.gamehub.playerservice.repository.PlayerRepository;
 import com.gamehub.playerservice.repository.PlayerStatsRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class PlayerStatsService {
 
     private static final int WIN_RANK_POINTS = 25;
@@ -20,11 +22,6 @@ public class PlayerStatsService {
 
     private final PlayerStatsRepository playerStatsRepository;
     private final PlayerRepository playerRepository;
-
-    public PlayerStatsService(PlayerStatsRepository playerStatsRepository, PlayerRepository playerRepository) {
-        this.playerStatsRepository = playerStatsRepository;
-        this.playerRepository = playerRepository;
-    }
 
     public PlayerStatsResponse getStatsByPlayerId(Long playerId) {
         // Verify player exists

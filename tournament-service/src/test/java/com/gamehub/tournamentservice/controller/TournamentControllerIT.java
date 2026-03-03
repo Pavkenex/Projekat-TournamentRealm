@@ -179,4 +179,113 @@ class TournamentControllerIT {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("Tournament not found with id: 999999"));
     }
+
+    @Test
+    void shouldTransitionTournamentStatusFromOpenToInProgress() throws Exception {
+        // Given - Create a tournament
+        TournamentCreateRequest createRequest = new TournamentCreateRequest();
+        createRequest.setName("Status Test Tournament");
+        createRequest.setGameName("Overwatch");
+        createRequest.setStartDate(LocalDate.now().plusDays(3));
+        createRequest.setMaxTeams(8);
+        createRequest.setPrizePool(new BigDecimal("3000.00"));
+
+        String createResponse = mockMvc.perform(post("/api/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long tournamentId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        // When & Then - Transition to IN_PROGRESS
+        String statusRequest = "{\"status\":\"IN_PROGRESS\"}";
+        mockMvc.perform(patch("/api/tournaments/{id}/status", tournamentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(statusRequest))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(tournamentId))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
+    @Test
+    void shouldTransitionTournamentStatusFromInProgressToFinished() throws Exception {
+        // Given - Create a tournament
+        TournamentCreateRequest createRequest = new TournamentCreateRequest();
+        createRequest.setName("Finish Test Tournament");
+        createRequest.setGameName("Fortnite");
+        createRequest.setStartDate(LocalDate.now().plusDays(2));
+        createRequest.setMaxTeams(16);
+        createRequest.setPrizePool(new BigDecimal("7500.00"));
+
+        String createResponse = mockMvc.perform(post("/api/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long tournamentId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        // First transition to IN_PROGRESS
+        String toInProgressRequest = "{\"status\":\"IN_PROGRESS\"}";
+        mockMvc.perform(patch("/api/tournaments/{id}/status", tournamentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toInProgressRequest))
+                .andExpect(status().isOk());
+
+        // When & Then - Transition to FINISHED
+        String toFinishedRequest = "{\"status\":\"FINISHED\"}";
+        mockMvc.perform(patch("/api/tournaments/{id}/status", tournamentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toFinishedRequest))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(tournamentId))
+                .andExpect(jsonPath("$.status").value("FINISHED"));
+    }
+
+    @Test
+    void shouldRejectInvalidStatusTransitionFromOpenToFinished() throws Exception {
+        // Given - Create a tournament
+        TournamentCreateRequest createRequest = new TournamentCreateRequest();
+        createRequest.setName("Invalid Transition Tournament");
+        createRequest.setGameName("Apex Legends");
+        createRequest.setStartDate(LocalDate.now().plusDays(5));
+        createRequest.setMaxTeams(12);
+        createRequest.setPrizePool(new BigDecimal("4000.00"));
+
+        String createResponse = mockMvc.perform(post("/api/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long tournamentId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        // When & Then - Try invalid transition to FINISHED
+        String statusRequest = "{\"status\":\"FINISHED\"}";
+        mockMvc.perform(patch("/api/tournaments/{id}/status", tournamentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(statusRequest))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Invalid status transition from OPEN to FINISHED"))
+                .andExpect(jsonPath("$.timestamp").exists());
+    }
+
+    @Test
+    void shouldRejectStatusTransitionForNonExistentTournament() throws Exception {
+        String statusRequest = "{\"status\":\"IN_PROGRESS\"}";
+        mockMvc.perform(patch("/api/tournaments/999999/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(statusRequest))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Tournament not found with id: 999999"));
+    }
 }

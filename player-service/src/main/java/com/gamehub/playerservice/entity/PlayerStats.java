@@ -1,9 +1,17 @@
 package com.gamehub.playerservice.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "player_stats")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PlayerStats {
 
     @Id
@@ -31,76 +39,7 @@ public class PlayerStats {
     @Column(name = "rank_points", nullable = false)
     private Integer rankPoints = 1000;
 
-    // Constructors
-    public PlayerStats() {
-    }
-
     public PlayerStats(Long playerId) {
         this.playerId = playerId;
-    }
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getPlayerId() {
-        return playerId;
-    }
-
-    public void setPlayerId(Long playerId) {
-        this.playerId = playerId;
-    }
-
-    public Integer getMatchesPlayed() {
-        return matchesPlayed;
-    }
-
-    public void setMatchesPlayed(Integer matchesPlayed) {
-        this.matchesPlayed = matchesPlayed;
-    }
-
-    public Integer getWins() {
-        return wins;
-    }
-
-    public void setWins(Integer wins) {
-        this.wins = wins;
-    }
-
-    public Integer getLosses() {
-        return losses;
-    }
-
-    public void setLosses(Integer losses) {
-        this.losses = losses;
-    }
-
-    public Integer getTotalKills() {
-        return totalKills;
-    }
-
-    public void setTotalKills(Integer totalKills) {
-        this.totalKills = totalKills;
-    }
-
-    public Integer getTotalDeaths() {
-        return totalDeaths;
-    }
-
-    public void setTotalDeaths(Integer totalDeaths) {
-        this.totalDeaths = totalDeaths;
-    }
-
-    public Integer getRankPoints() {
-        return rankPoints;
-    }
-
-    public void setRankPoints(Integer rankPoints) {
-        this.rankPoints = rankPoints;
     }
 }

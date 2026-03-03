@@ -1,10 +1,18 @@
 package com.gamehub.tournamentservice.dto;
 
 import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class TournamentCreateRequest {
 
     @NotBlank(message = "Tournament name is required")
@@ -27,47 +35,4 @@ public class TournamentCreateRequest {
     @NotNull(message = "Prize pool is required")
     @DecimalMin(value = "0.01", message = "Prize pool must be greater than 0")
     private BigDecimal prizePool;
-
-    public TournamentCreateRequest() {
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getGameName() {
-        return gameName;
-    }
-
-    public void setGameName(String gameName) {
-        this.gameName = gameName;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public Integer getMaxTeams() {
-        return maxTeams;
-    }
-
-    public void setMaxTeams(Integer maxTeams) {
-        this.maxTeams = maxTeams;
-    }
-
-    public BigDecimal getPrizePool() {
-        return prizePool;
-    }
-
-    public void setPrizePool(BigDecimal prizePool) {
-        this.prizePool = prizePool;
-    }
 }

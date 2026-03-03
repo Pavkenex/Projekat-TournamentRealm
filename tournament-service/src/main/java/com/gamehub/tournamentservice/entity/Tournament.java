@@ -2,13 +2,18 @@ package com.gamehub.tournamentservice.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Objects;
 
 @Entity
 @Table(name = "tournament")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Tournament {
 
     @Id
@@ -45,76 +50,4 @@ public class Tournament {
     @DecimalMin(value = "0.0", inclusive = false)
     @Column(nullable = false, precision = 10, scale = 2, name = "prize_pool")
     private BigDecimal prizePool;
-
-    public Tournament() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getGameName() {
-        return gameName;
-    }
-
-    public void setGameName(String gameName) {
-        this.gameName = gameName;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public TournamentStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(TournamentStatus status) {
-        this.status = status;
-    }
-
-    public Integer getMaxTeams() {
-        return maxTeams;
-    }
-
-    public void setMaxTeams(Integer maxTeams) {
-        this.maxTeams = maxTeams;
-    }
-
-    public BigDecimal getPrizePool() {
-        return prizePool;
-    }
-
-    public void setPrizePool(BigDecimal prizePool) {
-        this.prizePool = prizePool;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Tournament that = (Tournament) o;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
 }

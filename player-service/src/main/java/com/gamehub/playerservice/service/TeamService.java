@@ -10,23 +10,17 @@ import com.gamehub.playerservice.exception.PlayerNotFoundException;
 import com.gamehub.playerservice.repository.PlayerRepository;
 import com.gamehub.playerservice.repository.TeamMemberRepository;
 import com.gamehub.playerservice.repository.TeamRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class TeamService {
 
     private final TeamRepository teamRepository;
     private final TeamMemberRepository teamMemberRepository;
     private final PlayerRepository playerRepository;
-
-    public TeamService(TeamRepository teamRepository, 
-                      TeamMemberRepository teamMemberRepository,
-                      PlayerRepository playerRepository) {
-        this.teamRepository = teamRepository;
-        this.teamMemberRepository = teamMemberRepository;
-        this.playerRepository = playerRepository;
-    }
 
     @Transactional
     public TeamResponse createTeam(TeamCreateRequest request) {

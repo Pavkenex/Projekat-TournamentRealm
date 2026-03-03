@@ -1,24 +1,23 @@
 package com.gamehub.tournamentservice.controller;
 
+import com.gamehub.tournamentservice.dto.StatusTransitionRequest;
 import com.gamehub.tournamentservice.dto.TeamRegistrationRequest;
 import com.gamehub.tournamentservice.dto.TeamRegistrationResponse;
 import com.gamehub.tournamentservice.dto.TournamentCreateRequest;
 import com.gamehub.tournamentservice.dto.TournamentResponse;
 import com.gamehub.tournamentservice.service.TournamentService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/tournaments")
+@RequiredArgsConstructor
 public class TournamentController {
 
     private final TournamentService tournamentService;
-
-    public TournamentController(TournamentService tournamentService) {
-        this.tournamentService = tournamentService;
-    }
 
     @PostMapping
     public ResponseEntity<TournamentResponse> createTournament(@Valid @RequestBody TournamentCreateRequest request) {
@@ -37,6 +36,14 @@ public class TournamentController {
             @PathVariable("id") Long id,
             @Valid @RequestBody TeamRegistrationRequest request) {
         TeamRegistrationResponse response = tournamentService.registerTeam(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TournamentResponse> updateStatus(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody StatusTransitionRequest request) {
+        TournamentResponse response = tournamentService.updateStatus(id, request);
         return ResponseEntity.ok(response);
     }
 }

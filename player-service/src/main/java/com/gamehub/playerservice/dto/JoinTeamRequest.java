@@ -1,7 +1,15 @@
 package com.gamehub.playerservice.dto;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class JoinTeamRequest {
 
     @NotNull(message = "Team ID is required")
@@ -9,21 +17,4 @@ public class JoinTeamRequest {
 
     @NotNull(message = "Player ID is required")
     private Long playerId;
-
-    // Getters and Setters
-    public Long getTeamId() {
-        return teamId;
-    }
-
-    public void setTeamId(Long teamId) {
-        this.teamId = teamId;
-    }
-
-    public Long getPlayerId() {
-        return playerId;
-    }
-
-    public void setPlayerId(Long playerId) {
-        this.playerId = playerId;
-    }
 }
