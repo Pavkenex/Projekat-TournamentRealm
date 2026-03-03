@@ -1,5 +1,8 @@
 package com.gamehub.tournamentservice.service;
 
+import com.gamehub.tournamentservice.client.PlayerServiceClient;
+import com.gamehub.tournamentservice.client.dto.TeamLookupResponse;
+import com.gamehub.tournamentservice.client.dto.UpdatePlayerStatsRequest;
 import com.gamehub.tournamentservice.dto.MatchCompletionRequest;
 import com.gamehub.tournamentservice.dto.MatchResponse;
 import com.gamehub.tournamentservice.entity.Match;
@@ -31,6 +34,9 @@ class MatchServiceTest {
     @Mock
     private TournamentLifecycleService tournamentLifecycleService;
 
+    @Mock
+    private PlayerServiceClient playerServiceClient;
+
     @InjectMocks
     private MatchService matchService;
 
@@ -45,6 +51,16 @@ class MatchServiceTest {
         match.setTeamAId(1L);
         match.setTeamBId(2L);
         match.setStatus(MatchStatus.SCHEDULED.name());
+
+        TeamLookupResponse teamA = new TeamLookupResponse();
+        teamA.setId(1L);
+        teamA.setOwnerId(11L);
+        TeamLookupResponse teamB = new TeamLookupResponse();
+        teamB.setId(2L);
+        teamB.setOwnerId(22L);
+
+        lenient().when(playerServiceClient.getTeamById(1L)).thenReturn(teamA);
+        lenient().when(playerServiceClient.getTeamById(2L)).thenReturn(teamB);
     }
 
     @Test
@@ -143,6 +159,44 @@ class MatchServiceTest {
 
         verify(tournamentLifecycleService).checkAndCloseTournamentIfFinalCompleted(1L);
     }
+
+        @Test
+        void completeMatch_ShouldTriggerPlayerStatsUpdateForBothTeams() {
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(matchRepository.findByTournamentIdAndRoundNumberOrderById(1L, 1))
+            .thenReturn(List.of(match));
+        when(matchRepository.findByTournamentIdAndRoundNumberOrderById(1L, 2))
+            .thenReturn(List.of());
+
+        MatchCompletionRequest request = new MatchCompletionRequest();
+        request.setScoreA(4);
+        request.setScoreB(1);
+
+        matchService.completeMatch(1L, request);
+
+        verify(playerServiceClient, times(2)).updatePlayerStats(any(UpdatePlayerStatsRequest.class));
+        }
+
+        @Test
+        void completeMatch_ShouldNotFailWhenPlayerServiceUnavailable() {
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(matchRepository.findByTournamentIdAndRoundNumberOrderById(1L, 1))
+            .thenReturn(List.of(match));
+        when(matchRepository.findByTournamentIdAndRoundNumberOrderById(1L, 2))
+            .thenReturn(List.of());
+        when(playerServiceClient.getTeamById(anyLong())).thenThrow(new RuntimeException("player down"));
+
+        MatchCompletionRequest request = new MatchCompletionRequest();
+        request.setScoreA(2);
+        request.setScoreB(1);
+
+        MatchResponse response = matchService.completeMatch(1L, request);
+
+        assertNotNull(response);
+        verify(tournamentLifecycleService).checkAndCloseTournamentIfFinalCompleted(1L);
+        }
 
     @Test
     void completeMatch_ShouldThrowException_WhenMatchAlreadyCompleted() {

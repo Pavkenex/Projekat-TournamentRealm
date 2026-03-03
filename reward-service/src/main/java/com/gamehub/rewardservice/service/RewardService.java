@@ -1,5 +1,6 @@
 package com.gamehub.rewardservice.service;
 
+import com.gamehub.rewardservice.client.TournamentServiceClient;
 import com.gamehub.rewardservice.dto.DistributeRewardRequest;
 import com.gamehub.rewardservice.dto.InitializeRewardRequest;
 import com.gamehub.rewardservice.dto.RewardResponse;
@@ -24,11 +25,17 @@ public class RewardService {
     private final RewardDistributionRepository rewardDistributionRepository;
     private final WalletRepository walletRepository;
     private final TransactionService transactionService;
+    private final TournamentServiceClient tournamentServiceClient;
 
     @Transactional
     public RewardResponse initializeReward(InitializeRewardRequest request) {
         log.info("Initializing reward for tournament: {}", request.getTournamentId());
-        
+
+        Reward existing = rewardRepository.findByTournamentId(request.getTournamentId()).orElse(null);
+        if (existing != null) {
+            return toResponse(existing);
+        }
+
         Reward reward = new Reward(request.getTournamentId(), request.getTotalAmount());
         reward = rewardRepository.save(reward);
         
@@ -47,6 +54,18 @@ public class RewardService {
         // Idempotency check: verify reward not already distributed
         if (reward.isDistributed()) {
             throw new WalletException("Reward already distributed for reward: " + request.getRewardId());
+        }
+
+        // Validate winner with tournament service before payout
+        try {
+            Boolean winner = tournamentServiceClient.isWinnerPlayer(reward.getTournamentId(), request.getWinnerId());
+            if (!Boolean.TRUE.equals(winner)) {
+                throw new WalletException("Provided player is not the tournament winner");
+            }
+        } catch (WalletException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new WalletException("Unable to validate winner with tournament service");
         }
         
         // 2. Verify wallet exists for winner

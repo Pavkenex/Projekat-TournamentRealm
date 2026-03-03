@@ -35,6 +35,9 @@ class TournamentRegistrationServiceTest {
     @Mock
     private TournamentTeamRepository tournamentTeamRepository;
 
+    @Mock
+    private TournamentLifecycleService tournamentLifecycleService;
+
     @InjectMocks
     private TournamentService tournamentService;
 

@@ -28,6 +28,7 @@ public class TournamentService {
 
     private final TournamentRepository tournamentRepository;
     private final TournamentTeamRepository tournamentTeamRepository;
+    private final TournamentLifecycleService tournamentLifecycleService;
 
     @Transactional
     @Retry(name = "tournamentService", fallbackMethod = "createTournamentFallback")
@@ -168,5 +169,10 @@ public class TournamentService {
         response.setTeamId(tournamentTeam.getTeamId());
         response.setApproved(tournamentTeam.getApproved());
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isWinnerPlayer(Long tournamentId, Long playerId) {
+        return tournamentLifecycleService.isWinnerPlayer(tournamentId, playerId);
     }
 }

@@ -3,6 +3,7 @@
 Implemented the reward and wallet domain with transactional payout flow, duplicate distribution protection, and rollback-safe behavior under failure. Added persistence, service layer orchestration, API endpoints, and integration tests confirming atomic consistency.
 
 **Files created/changed:**
+
 - `reward-service/src/main/java/com/gamehub/rewardservice/controller/RewardController.java`
 - `reward-service/src/main/java/com/gamehub/rewardservice/controller/WalletController.java`
 - `reward-service/src/main/java/com/gamehub/rewardservice/service/RewardService.java`
@@ -23,6 +24,7 @@ Implemented the reward and wallet domain with transactional payout flow, duplica
 - `reward-service/src/test/java/com/gamehub/rewardservice/integration/RewardDistributionRollbackIT.java`
 
 **Functions created/changed:**
+
 - `RewardService.initializeReward(...)`
 - `RewardService.distributeReward(...)`
 - `RewardService.getRewardById(...)`
@@ -34,6 +36,7 @@ Implemented the reward and wallet domain with transactional payout flow, duplica
 - `RewardRepository.findByIdWithLock(...)`
 
 **Tests created/changed:**
+
 - `WalletServiceTest`
 - `RewardDistributionServiceTest`
 - `RewardTransactionAtomicityIT`

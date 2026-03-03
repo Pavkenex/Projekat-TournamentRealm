@@ -1,5 +1,6 @@
 package com.gamehub.rewardservice.integration;
 
+import com.gamehub.rewardservice.client.TournamentServiceClient;
 import com.gamehub.rewardservice.dto.CreateWalletRequest;
 import com.gamehub.rewardservice.dto.DistributeRewardRequest;
 import com.gamehub.rewardservice.dto.InitializeRewardRequest;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -24,6 +26,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 /**
  * Integration test to verify transactional atomicity of reward distribution.
@@ -52,12 +55,17 @@ class RewardTransactionAtomicityIT {
     @Autowired
     private TransactionRepository transactionRepository;
 
+    @MockBean
+    private TournamentServiceClient tournamentServiceClient;
+
     @BeforeEach
     void setUp() {
         transactionRepository.deleteAll();
         rewardDistributionRepository.deleteAll();
         rewardRepository.deleteAll();
         walletRepository.deleteAll();
+        when(tournamentServiceClient.isWinnerPlayer(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(true);
     }
 
     @Test

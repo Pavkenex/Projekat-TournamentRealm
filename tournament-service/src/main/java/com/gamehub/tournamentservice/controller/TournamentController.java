@@ -46,4 +46,12 @@ public class TournamentController {
         TournamentResponse response = tournamentService.updateStatus(id, request);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{id}/winner/player/{playerId}")
+    public ResponseEntity<Boolean> isWinnerPlayer(
+            @PathVariable("id") Long id,
+            @PathVariable("playerId") Long playerId) {
+        boolean winner = tournamentService.isWinnerPlayer(id, playerId);
+        return ResponseEntity.ok(winner);
+    }
 }

@@ -1,5 +1,8 @@
 package com.gamehub.tournamentservice.service;
 
+import com.gamehub.tournamentservice.client.PlayerServiceClient;
+import com.gamehub.tournamentservice.client.dto.TeamLookupResponse;
+import com.gamehub.tournamentservice.client.dto.UpdatePlayerStatsRequest;
 import com.gamehub.tournamentservice.dto.MatchCompletionRequest;
 import com.gamehub.tournamentservice.dto.MatchResponse;
 import com.gamehub.tournamentservice.entity.Match;
@@ -20,6 +23,7 @@ public class MatchService {
 
     private final MatchRepository matchRepository;
     private final TournamentLifecycleService tournamentLifecycleService;
+    private final PlayerServiceClient playerServiceClient;
 
     @Transactional
     public MatchResponse completeMatch(Long matchId, MatchCompletionRequest request) {
@@ -60,6 +64,8 @@ public class MatchService {
 
         // Propagate winner to next round
         propagateWinnerToNextRound(savedMatch, winnerTeamId);
+
+        notifyPlayersStats(savedMatch, winnerTeamId);
 
         // Check if tournament should be closed
         tournamentLifecycleService.checkAndCloseTournamentIfFinalCompleted(match.getTournamentId());
@@ -122,6 +128,26 @@ public class MatchService {
         }
         
         matchRepository.save(nextMatch);
+    }
+
+    private void notifyPlayersStats(Match match, Long winnerTeamId) {
+        updateTeamOwnerStats(match.getId(), match.getTeamAId(), winnerTeamId.equals(match.getTeamAId()),
+                match.getScoreA(), match.getScoreB());
+        updateTeamOwnerStats(match.getId(), match.getTeamBId(), winnerTeamId.equals(match.getTeamBId()),
+                match.getScoreB(), match.getScoreA());
+    }
+
+    private void updateTeamOwnerStats(Long matchId, Long teamId, boolean won, Integer kills, Integer deaths) {
+        try {
+            TeamLookupResponse team = playerServiceClient.getTeamById(teamId);
+            if (team == null || team.getOwnerId() == null) {
+                log.warn("Skipping stats update for team {} in match {} - owner not found", teamId, matchId);
+                return;
+            }
+            playerServiceClient.updatePlayerStats(new UpdatePlayerStatsRequest(team.getOwnerId(), won, kills, deaths));
+        } catch (Exception ex) {
+            log.warn("Failed to update player stats for team {} in match {}: {}", teamId, matchId, ex.getMessage());
+        }
     }
 
     @Transactional(readOnly = true)

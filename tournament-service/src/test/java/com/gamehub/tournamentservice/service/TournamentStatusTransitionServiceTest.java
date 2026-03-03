@@ -29,6 +29,9 @@ class TournamentStatusTransitionServiceTest {
     @Mock
     private TournamentRepository tournamentRepository;
 
+    @Mock
+    private TournamentLifecycleService tournamentLifecycleService;
+
     @InjectMocks
     private TournamentService tournamentService;
 

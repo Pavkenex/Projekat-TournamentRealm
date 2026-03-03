@@ -1,5 +1,6 @@
 package com.gamehub.rewardservice.service;
 
+import com.gamehub.rewardservice.client.TournamentServiceClient;
 import com.gamehub.rewardservice.dto.CreateWalletRequest;
 import com.gamehub.rewardservice.dto.DistributeRewardRequest;
 import com.gamehub.rewardservice.dto.InitializeRewardRequest;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -47,12 +50,17 @@ class RewardDistributionServiceTest {
     @Autowired
     private TransactionRepository transactionRepository;
 
+    @MockBean
+    private TournamentServiceClient tournamentServiceClient;
+
     @BeforeEach
     void setUp() {
         transactionRepository.deleteAll();
         rewardDistributionRepository.deleteAll();
         rewardRepository.deleteAll();
         walletRepository.deleteAll();
+        when(tournamentServiceClient.isWinnerPlayer(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong()))
+            .thenReturn(true);
     }
 
     @Test
@@ -155,5 +163,49 @@ class RewardDistributionServiceTest {
         assertThatThrownBy(() -> rewardService.distributeReward(distributeRequest))
                 .isInstanceOf(com.gamehub.rewardservice.exception.WalletException.class)
                 .hasMessageContaining("Wallet not found");
+    }
+
+    @Test
+    void shouldRejectDistributionWhenPlayerIsNotTournamentWinner() {
+        CreateWalletRequest walletRequest = new CreateWalletRequest();
+        walletRequest.setPlayerId(1L);
+        walletService.createWallet(walletRequest);
+
+        InitializeRewardRequest rewardRequest = new InitializeRewardRequest();
+        rewardRequest.setTournamentId(55L);
+        rewardRequest.setTotalAmount(new BigDecimal("1000.00"));
+        RewardResponse reward = rewardService.initializeReward(rewardRequest);
+
+        when(tournamentServiceClient.isWinnerPlayer(55L, 1L)).thenReturn(false);
+
+        DistributeRewardRequest distributeRequest = new DistributeRewardRequest();
+        distributeRequest.setRewardId(reward.getId());
+        distributeRequest.setWinnerId(1L);
+
+        assertThatThrownBy(() -> rewardService.distributeReward(distributeRequest))
+                .isInstanceOf(com.gamehub.rewardservice.exception.WalletException.class)
+                .hasMessageContaining("not the tournament winner");
+    }
+
+    @Test
+    void shouldRejectDistributionWhenWinnerVerificationServiceIsUnavailable() {
+        CreateWalletRequest walletRequest = new CreateWalletRequest();
+        walletRequest.setPlayerId(1L);
+        walletService.createWallet(walletRequest);
+
+        InitializeRewardRequest rewardRequest = new InitializeRewardRequest();
+        rewardRequest.setTournamentId(56L);
+        rewardRequest.setTotalAmount(new BigDecimal("1000.00"));
+        RewardResponse reward = rewardService.initializeReward(rewardRequest);
+
+        when(tournamentServiceClient.isWinnerPlayer(56L, 1L)).thenThrow(new RuntimeException("downstream failure"));
+
+        DistributeRewardRequest distributeRequest = new DistributeRewardRequest();
+        distributeRequest.setRewardId(reward.getId());
+        distributeRequest.setWinnerId(1L);
+
+        assertThatThrownBy(() -> rewardService.distributeReward(distributeRequest))
+                .isInstanceOf(com.gamehub.rewardservice.exception.WalletException.class)
+                .hasMessageContaining("Unable to validate winner");
     }
 }

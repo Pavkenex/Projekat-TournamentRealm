@@ -1,5 +1,9 @@
 package com.gamehub.tournamentservice.service;
 
+import com.gamehub.tournamentservice.client.PlayerServiceClient;
+import com.gamehub.tournamentservice.client.RewardServiceClient;
+import com.gamehub.tournamentservice.client.dto.RewardResponse;
+import com.gamehub.tournamentservice.client.dto.TeamLookupResponse;
 import com.gamehub.tournamentservice.entity.*;
 import com.gamehub.tournamentservice.repository.BracketRoundRepository;
 import com.gamehub.tournamentservice.repository.MatchRepository;
@@ -33,6 +37,12 @@ class TournamentLifecycleServiceTest {
 
     @Mock
     private MatchRepository matchRepository;
+
+    @Mock
+    private PlayerServiceClient playerServiceClient;
+
+    @Mock
+    private RewardServiceClient rewardServiceClient;
 
     @InjectMocks
     private TournamentLifecycleService tournamentLifecycleService;
@@ -109,16 +119,28 @@ class TournamentLifecycleServiceTest {
 
         Match finalMatch = new Match();
         finalMatch.setId(1L);
+        finalMatch.setTournamentId(1L);
         finalMatch.setRoundNumber(2);
         finalMatch.setStatus(MatchStatus.COMPLETED.name());
         finalMatch.setWinnerTeamId(1L);
         when(matchRepository.findByTournamentIdAndRoundNumber(1L, 2)).thenReturn(Arrays.asList(finalMatch));
+
+        TeamLookupResponse winnerTeam = new TeamLookupResponse();
+        winnerTeam.setId(1L);
+        winnerTeam.setOwnerId(77L);
+        when(playerServiceClient.getTeamById(1L)).thenReturn(winnerTeam);
+
+        RewardResponse rewardResponse = new RewardResponse();
+        rewardResponse.setId(10L);
+        when(rewardServiceClient.initializeReward(any())).thenReturn(rewardResponse);
 
         when(tournamentRepository.save(any(Tournament.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         tournamentLifecycleService.checkAndCloseTournamentIfFinalCompleted(1L);
 
         verify(tournamentRepository).save(argThat(t -> t.getStatus() == TournamentStatus.FINISHED));
+        verify(rewardServiceClient).initializeReward(any());
+        verify(rewardServiceClient).distributeReward(any());
     }
 
     @Test
@@ -156,6 +178,7 @@ class TournamentLifecycleServiceTest {
 
         Match match1 = new Match();
         match1.setId(1L);
+        match1.setTournamentId(1L);
         match1.setRoundNumber(1);
         match1.setStatus(MatchStatus.COMPLETED.name());
         match1.setWinnerTeamId(1L);
@@ -167,5 +190,59 @@ class TournamentLifecycleServiceTest {
         tournamentLifecycleService.checkAndCloseTournamentIfFinalCompleted(1L);
 
         verify(tournamentRepository).save(argThat(t -> t.getStatus() == TournamentStatus.FINISHED));
+    }
+
+    @Test
+    void checkAndCloseTournament_ShouldStillClose_WhenRewardServiceUnavailable() {
+        when(tournamentRepository.findById(1L)).thenReturn(Optional.of(tournament));
+
+        BracketRound finalRound = new BracketRound();
+        finalRound.setRoundNumber(2);
+        when(bracketRoundRepository.findByTournamentIdOrderByRoundNumberDesc(1L)).thenReturn(List.of(finalRound));
+
+        Match finalMatch = new Match();
+        finalMatch.setId(1L);
+        finalMatch.setTournamentId(1L);
+        finalMatch.setRoundNumber(2);
+        finalMatch.setStatus(MatchStatus.COMPLETED.name());
+        finalMatch.setWinnerTeamId(1L);
+        when(matchRepository.findByTournamentIdAndRoundNumber(1L, 2)).thenReturn(List.of(finalMatch));
+
+        TeamLookupResponse winnerTeam = new TeamLookupResponse();
+        winnerTeam.setId(1L);
+        winnerTeam.setOwnerId(77L);
+        when(playerServiceClient.getTeamById(1L)).thenReturn(winnerTeam);
+        when(rewardServiceClient.initializeReward(any())).thenThrow(new RuntimeException("reward down"));
+
+        when(tournamentRepository.save(any(Tournament.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        tournamentLifecycleService.checkAndCloseTournamentIfFinalCompleted(1L);
+
+        verify(tournamentRepository).save(argThat(t -> t.getStatus() == TournamentStatus.FINISHED));
+    }
+
+    @Test
+    void isWinnerPlayer_ShouldReturnTrue_WhenPlayerOwnsWinningTeam() {
+        when(tournamentRepository.findById(1L)).thenReturn(Optional.of(tournament));
+
+        BracketRound finalRound = new BracketRound();
+        finalRound.setRoundNumber(2);
+        when(bracketRoundRepository.findByTournamentIdOrderByRoundNumberDesc(1L)).thenReturn(List.of(finalRound));
+
+        Match finalMatch = new Match();
+        finalMatch.setId(99L);
+        finalMatch.setTournamentId(1L);
+        finalMatch.setRoundNumber(2);
+        finalMatch.setStatus(MatchStatus.COMPLETED.name());
+        finalMatch.setWinnerTeamId(5L);
+        when(matchRepository.findByTournamentIdAndRoundNumber(1L, 2)).thenReturn(List.of(finalMatch));
+
+        TeamLookupResponse winnerTeam = new TeamLookupResponse();
+        winnerTeam.setId(5L);
+        winnerTeam.setOwnerId(500L);
+        when(playerServiceClient.getTeamById(5L)).thenReturn(winnerTeam);
+
+        assertTrue(tournamentLifecycleService.isWinnerPlayer(1L, 500L));
+        assertFalse(tournamentLifecycleService.isWinnerPlayer(1L, 501L));
     }
 }

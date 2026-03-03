@@ -21,6 +21,10 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
 
 eureka:
   client:
