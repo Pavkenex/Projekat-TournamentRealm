@@ -7,11 +7,13 @@ A distributed gaming tournament platform built with Spring Boot and Spring Cloud
 This platform consists of six microservices:
 
 ### Infrastructure Services
+
 - **naming-server** (port 8761): Eureka service registry for service discovery
 - **config-server** (port 8888): Centralized configuration management
 - **api-gateway** (port 8080): API Gateway with routing and load balancing
 
 ### Business Services
+
 - **player-service** (port 8081): Manages players, teams, and statistics
 - **tournament-service** (port 8082): Handles tournaments, matches, and brackets
 - **reward-service** (port 8083): Manages wallets and reward distribution
@@ -50,17 +52,21 @@ mvn clean install
 Services should be started in the following order:
 
 1. **Naming Server** (Eureka)
+
    ```bash
    cd naming-server
    mvn spring-boot:run
    ```
+
    Verify: http://localhost:8761
 
 2. **Config Server**
+
    ```bash
    cd config-server
    mvn spring-boot:run
    ```
+
    Verify: http://localhost:8888/actuator/health
 
 3. **API Gateway**
@@ -68,7 +74,6 @@ Services should be started in the following order:
    cd api-gateway
    mvn spring-boot:run
    ```
-   
 4. **Business Services** (can be started in parallel)
    ```bash
    cd player-service && mvn spring-boot:run
@@ -84,11 +89,13 @@ Services should be started in the following order:
 ## Running Tests
 
 ### Run all tests from root:
+
 ```bash
 mvn test
 ```
 
 ### Run tests for a specific module:
+
 ```bash
 cd <module-name>
 mvn test
@@ -99,7 +106,7 @@ mvn test
 - **Spring Boot** 3.2.0
 - **Spring Cloud** 2023.0.0
 - **Java** 17
-- **Maven** 
+- **Maven**
 
 ## Development Status
 
