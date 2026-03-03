@@ -3,6 +3,7 @@
 Implemented full Player Service domain for registration, team management, and stat tracking with deterministic rank calculation. Added DB schema migration, REST APIs, validation, and exception handling, then fixed integration-test execution and endpoint binding issues so all required tests pass.
 
 **Files created/changed:**
+
 - `player-service/pom.xml`
 - `player-service/src/main/resources/application.yml`
 - `player-service/src/main/resources/db/migration/V1__player_schema.sql`
@@ -39,6 +40,7 @@ Implemented full Player Service domain for registration, team management, and st
 - `player-service/src/test/java/com/gamehub/playerservice/controller/PlayerControllerIT.java`
 
 **Functions created/changed:**
+
 - `PlayerService.registerPlayer(...)`
 - `PlayerService.getPlayerById(...)`
 - `TeamService.createTeam(...)`
@@ -58,6 +60,7 @@ Implemented full Player Service domain for registration, team management, and st
 - `GlobalExceptionHandler.handleValidationExceptions(...)`
 
 **Tests created/changed:**
+
 - `PlayerRegistrationServiceTest`
 - `TeamMembershipServiceTest`
 - `PlayerStatsServiceTest`
