@@ -3,6 +3,7 @@
 Implemented deterministic knockout bracket generation, match completion with winner propagation to next rounds, and automatic tournament closure after final completion. Added bracket safety checks (OPEN status, no duplicate generation, power-of-two team counts) and aligned validation/error mapping for stable API behavior.
 
 **Files created/changed:**
+
 - `tournament-service/src/main/java/com/gamehub/tournamentservice/controller/BracketController.java`
 - `tournament-service/src/main/java/com/gamehub/tournamentservice/dto/BracketGenerationResponse.java`
 - `tournament-service/src/main/java/com/gamehub/tournamentservice/dto/MatchCompletionRequest.java`
@@ -22,6 +23,7 @@ Implemented deterministic knockout bracket generation, match completion with win
 - `tournament-service/src/test/java/com/gamehub/tournamentservice/service/TournamentLifecycleServiceTest.java`
 
 **Functions created/changed:**
+
 - `BracketService.generateBracket(...)`
 - `MatchService.completeMatch(...)`
 - `MatchService.getMatchById(...)`
@@ -34,6 +36,7 @@ Implemented deterministic knockout bracket generation, match completion with win
 - `GlobalExceptionHandler.handleIllegalArgument(...)`
 
 **Tests created/changed:**
+
 - `BracketServiceTest`
 - `MatchServiceTest`
 - `TournamentLifecycleServiceTest`
