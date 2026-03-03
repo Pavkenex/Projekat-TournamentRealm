@@ -3,6 +3,7 @@
 Implemented the full tournament core domain in `tournament-service`, including creation, team enrollment with max-team validation, and explicit status lifecycle transitions. Added schema migration, DTO validation, custom exceptions, and unified error responses; all Phase 3 tests pass after independent review and revision cycle.
 
 **Files created/changed:**
+
 - `tournament-service/pom.xml`
 - `tournament-service/src/main/resources/application.yml`
 - `tournament-service/src/main/resources/db/migration/V1__create_tournament_schema.sql`
@@ -34,6 +35,7 @@ Implemented the full tournament core domain in `tournament-service`, including c
 - `tournament-service/src/test/java/com/gamehub/tournamentservice/controller/TournamentControllerIT.java`
 
 **Functions created/changed:**
+
 - `TournamentService.createTournament(...)`
 - `TournamentService.getTournamentById(...)`
 - `TournamentService.registerTeam(...)`
@@ -49,6 +51,7 @@ Implemented the full tournament core domain in `tournament-service`, including c
 - `GlobalExceptionHandler.handleValidationExceptions(...)`
 
 **Tests created/changed:**
+
 - `TournamentCreationServiceTest`
 - `TournamentRegistrationServiceTest`
 - `TournamentStatusTransitionServiceTest`

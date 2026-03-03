@@ -42,6 +42,7 @@ public class Match {
     @Column(name = "winner_team_id")
     private Long winnerTeamId;
 
-    @Column(length = 20)
+    @NotNull
+    @Column(nullable = false, length = 20)
     private String status;
 }
