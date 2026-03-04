@@ -6,10 +6,28 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      routes:
+        - id: player-service-route
+          uri: lb://player-service
+          predicates:
+            - Path=/api/players/**,/api/teams/**,/api/stats/**
+        - id: tournament-service-route
+          uri: lb://tournament-service
+          predicates:
+            - Path=/api/tournaments/**
+        - id: reward-service-route
+          uri: lb://reward-service
+          predicates:
+            - Path=/api/rewards/**,/api/wallets/**
       discovery:
         locator:
-          enabled: true
+          enabled: false
           lower-case-service-id: true
+
+security:
+  jwt:
+    secret: gamehub-super-secret-jwt-key-for-hs256-signing-minimum-32-characters
+    expiration-ms: 86400000
 
 eureka:
   client:

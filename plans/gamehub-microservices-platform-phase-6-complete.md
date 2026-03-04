@@ -3,6 +3,7 @@
 Implemented Phase 6 Feign-based service communication for match stats propagation, tournament reward triggering, and payout winner verification. Added explicit client fallbacks, URL-overridable client configs, and contract-level integration tests using MockWebServer for all three cross-service flows.
 
 **Files created/changed:**
+
 - `tournament-service/pom.xml`
 - `tournament-service/src/main/java/com/gamehub/tournamentservice/TournamentServiceApplication.java`
 - `tournament-service/src/main/java/com/gamehub/tournamentservice/config/FeignConfig.java`
@@ -43,6 +44,7 @@ Implemented Phase 6 Feign-based service communication for match stats propagatio
 - `reward-service/src/test/java/com/gamehub/rewardservice/integration/RewardToTournamentFeignIT.java`
 
 **Functions created/changed:**
+
 - `MatchService.completeMatch(...)`
 - `MatchService.notifyPlayersStats(...)`
 - `MatchService.updateTeamOwnerStats(...)`
@@ -60,6 +62,7 @@ Implemented Phase 6 Feign-based service communication for match stats propagatio
 - `TournamentServiceClient.isWinnerPlayer(...)`
 
 **Tests created/changed:**
+
 - `TournamentToPlayerFeignIT`
 - `TournamentToRewardFeignIT`
 - `RewardToTournamentFeignIT`

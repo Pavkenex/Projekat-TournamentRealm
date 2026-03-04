@@ -1,0 +1,15 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+security:
+  jwt:
+    secret: test-jwt-secret-key-for-gamehub-gateway-hs256-32chars-minimum
+    expiration-ms: 86400000
