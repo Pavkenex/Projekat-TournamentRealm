@@ -15,4 +15,12 @@ public class ValidationErrorResponse {
     private String message;
     private LocalDateTime timestamp;
     private Map<String, String> errors;
+
+    public String getError() {
+        return message;
+    }
+
+    public Map<String, String> getFieldErrors() {
+        return errors;
+    }
 }

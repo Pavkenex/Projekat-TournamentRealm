@@ -149,6 +149,14 @@ public class GlobalExceptionHandler {
             this.error = error;
         }
 
+        public String getMessage() {
+            return error;
+        }
+
+        public void setMessage(String message) {
+            this.error = message;
+        }
+
         public LocalDateTime getTimestamp() {
             return timestamp;
         }

@@ -83,7 +83,11 @@ class PlayerControllerIT {
         mockMvc.perform(post("/api/players/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", not(emptyString())))
+                .andExpect(jsonPath("$.error", not(emptyString())))
+                .andExpect(jsonPath("$.errors", notNullValue()))
+                .andExpect(jsonPath("$.fieldErrors", notNullValue()));
     }
 
     @Test
@@ -112,7 +116,9 @@ class PlayerControllerIT {
     void shouldReturnNotFoundForNonexistentPlayer() throws Exception {
         // When/Then
         mockMvc.perform(get("/api/players/{id}", 99999L))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message", not(emptyString())))
+                .andExpect(jsonPath("$.error", not(emptyString())));
     }
 
     @Test

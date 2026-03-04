@@ -26,13 +26,13 @@ public class WalletController {
     }
 
     @GetMapping("/player/{playerId}")
-    public ResponseEntity<WalletResponse> getWalletByPlayerId(@PathVariable Long playerId) {
+    public ResponseEntity<WalletResponse> getWalletByPlayerId(@PathVariable("playerId") Long playerId) {
         WalletResponse response = walletService.getWalletByPlayerId(playerId);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/player/{playerId}/transactions")
-    public ResponseEntity<List<TransactionResponse>> getWalletTransactions(@PathVariable Long playerId) {
+    public ResponseEntity<List<TransactionResponse>> getWalletTransactions(@PathVariable("playerId") Long playerId) {
         List<TransactionResponse> transactions = walletService.getWalletTransactions(playerId);
         return ResponseEntity.ok(transactions);
     }

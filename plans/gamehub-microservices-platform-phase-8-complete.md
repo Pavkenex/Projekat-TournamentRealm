@@ -3,6 +3,7 @@
 Implemented centralized configuration via root `config-repo`, wired `config-server` to external native search locations, and added full-container orchestration with three DB containers plus all services. Added Dockerfiles for every service, environment template, and integration tests verifying config-server property loading and Eureka discovery endpoint availability.
 
 **Files created/changed:**
+
 - `config-server/src/main/resources/application.yml`
 - `config-server/pom.xml`
 - `config-server/Dockerfile`
@@ -27,10 +28,12 @@ Implemented centralized configuration via root `config-repo`, wired `config-serv
 - `docker-compose.yml`
 
 **Functions created/changed:**
+
 - `ConfigLoadingIT.shouldLoadPlayerServiceConfigurationFromConfigRepo(...)`
 - `DiscoveryRegistrationIT.shouldExposeEurekaAppsEndpoint(...)`
 
 **Tests created/changed:**
+
 - `ConfigLoadingIT`
 - `DiscoveryRegistrationIT`
 
