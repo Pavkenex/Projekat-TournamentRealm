@@ -1,0 +1,157 @@
+services:
+  mysql-player:
+    image: mysql:8.0
+    container_name: mysql-player
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PLAYER_DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${PLAYER_DB_NAME:-player_db}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-player-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${PLAYER_DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-tournament:
+    image: mysql:8.0
+    container_name: mysql-tournament
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TOURNAMENT_DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${TOURNAMENT_DB_NAME:-tournament_db}
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-tournament-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${TOURNAMENT_DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-reward:
+    image: mysql:8.0
+    container_name: mysql-reward
+    environment:
+      MYSQL_ROOT_PASSWORD: ${REWARD_DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${REWARD_DB_NAME:-reward_db}
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql-reward-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${REWARD_DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  naming-server:
+    build:
+      context: .
+      dockerfile: naming-server/Dockerfile
+    container_name: naming-server
+    ports:
+      - "8761:8761"
+
+  config-server:
+    build:
+      context: .
+      dockerfile: config-server/Dockerfile
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      CONFIG_REPO_LOCATIONS: file:/config-repo
+      NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
+    volumes:
+      - ./config-repo:/config-repo
+    depends_on:
+      - naming-server
+
+  player-service:
+    build:
+      context: .
+      dockerfile: player-service/Dockerfile
+    container_name: player-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:${CONFIG_SERVER_URL:-http://config-server:8888}
+      NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
+      PLAYER_DB_HOST: ${PLAYER_DB_HOST:-mysql-player}
+      PLAYER_DB_PORT: ${PLAYER_DB_PORT:-3306}
+      PLAYER_DB_NAME: ${PLAYER_DB_NAME:-player_db}
+      PLAYER_DB_USER: ${PLAYER_DB_USER:-root}
+      PLAYER_DB_PASSWORD: ${PLAYER_DB_PASSWORD:-root}
+    depends_on:
+      config-server:
+        condition: service_started
+      mysql-player:
+        condition: service_healthy
+
+  tournament-service:
+    build:
+      context: .
+      dockerfile: tournament-service/Dockerfile
+    container_name: tournament-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:${CONFIG_SERVER_URL:-http://config-server:8888}
+      NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
+      TOURNAMENT_DB_HOST: ${TOURNAMENT_DB_HOST:-mysql-tournament}
+      TOURNAMENT_DB_PORT: ${TOURNAMENT_DB_PORT:-3306}
+      TOURNAMENT_DB_NAME: ${TOURNAMENT_DB_NAME:-tournament_db}
+      TOURNAMENT_DB_USER: ${TOURNAMENT_DB_USER:-root}
+      TOURNAMENT_DB_PASSWORD: ${TOURNAMENT_DB_PASSWORD:-root}
+    depends_on:
+      config-server:
+        condition: service_started
+      mysql-tournament:
+        condition: service_healthy
+
+  reward-service:
+    build:
+      context: .
+      dockerfile: reward-service/Dockerfile
+    container_name: reward-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:${CONFIG_SERVER_URL:-http://config-server:8888}
+      NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
+      REWARD_DB_HOST: ${REWARD_DB_HOST:-mysql-reward}
+      REWARD_DB_PORT: ${REWARD_DB_PORT:-3306}
+      REWARD_DB_NAME: ${REWARD_DB_NAME:-reward_db}
+      REWARD_DB_USER: ${REWARD_DB_USER:-root}
+      REWARD_DB_PASSWORD: ${REWARD_DB_PASSWORD:-root}
+    depends_on:
+      config-server:
+        condition: service_started
+      mysql-reward:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:${CONFIG_SERVER_URL:-http://config-server:8888}
+      NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
+      JWT_SECRET: ${JWT_SECRET:-gamehub-super-secret-jwt-key-for-hs256-signing-minimum-32-characters}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+    depends_on:
+      config-server:
+        condition: service_started
+      naming-server:
+        condition: service_started
+
+volumes:
+  mysql-player-data:
+  mysql-tournament-data:
+  mysql-reward-data:

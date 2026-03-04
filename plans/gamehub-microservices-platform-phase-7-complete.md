@@ -3,6 +3,7 @@
 Implemented JWT authentication and route-level authorization at the API Gateway with ADMIN restrictions for tournament creation/bracket generation and PLAYER/ADMIN access for gameplay API routes. Added standardized 401/403 JSON responses, explicit gateway service routes, and full test coverage for JWT behavior, authorization policy, route registration, and security payload consistency.
 
 **Files created/changed:**
+
 - `api-gateway/pom.xml`
 - `api-gateway/src/main/resources/application.yml`
 - `api-gateway/src/main/java/com/gamehub/apigateway/security/JwtUtil.java`
@@ -17,6 +18,7 @@ Implemented JWT authentication and route-level authorization at the API Gateway 
 - `api-gateway/src/test/java/com/gamehub/apigateway/exception/GatewayExceptionHandlerTest.java`
 
 **Functions created/changed:**
+
 - `JwtUtil.generateToken(...)`
 - `JwtUtil.extractUsername(...)`
 - `JwtUtil.extractRole(...)`
@@ -28,6 +30,7 @@ Implemented JWT authentication and route-level authorization at the API Gateway 
 - `GlobalExceptionHandler.writeUnauthorized(...)`
 
 **Tests created/changed:**
+
 - `JwtFilterTest`
 - `GatewayAuthorizationTest`
 - `GatewayRouteTest`

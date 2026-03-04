@@ -10,4 +10,4 @@ spring:
     config:
       server:
         native:
-          search-locations: classpath:/config-repo
+          search-locations: ${CONFIG_REPO_LOCATIONS:file:./config-repo,file:../config-repo}
