@@ -1,32 +1,32 @@
 # GameHub Microservices Platform
 
-A distributed gaming tournament platform built with Spring Boot and Spring Cloud microservices architecture.
+A distributed gaming tournament platform built with Spring Boot and Spring Cloud.
 
 ## Architecture Overview
 
-This platform consists of six microservices:
+The platform consists of six services.
 
 ### Infrastructure Services
 
-- **naming-server** (port 8761): Eureka service registry for service discovery
-- **config-server** (port 8888): Centralized configuration management
-- **api-gateway** (port 8080): API Gateway with routing and load balancing
+- **naming-server** (port `8761`): Eureka service registry for service discovery
+- **config-server** (port `8888`): Centralized configuration server backed by `config-repo/`
+- **api-gateway** (port `8080`): Gateway routing, JWT authentication, and role-based authorization
 
 ### Business Services
 
-- **player-service** (port 8081): Manages players, teams, and statistics
-- **tournament-service** (port 8082): Handles tournaments, matches, and brackets
-- **reward-service** (port 8083): Manages wallets and reward distribution
+- **player-service** (port `8081`): Players, teams, membership, and statistics
+- **tournament-service** (port `8082`): Tournaments, registrations, brackets, and matches
+- **reward-service** (port `8083`): Wallets, rewards, and reward distribution
 
 ## Prerequisites
 
-- **Java 17** or higher
-- **Maven 3.6+**
-- **IDE** (IntelliJ IDEA, Eclipse, or VS Code with Java extensions)
+- Java 17 or higher
+- Maven 3.6+
+- Docker and Docker Compose
 
 ## Project Structure
 
-```
+```text
 gamehub-platform/
 ├── naming-server/          # Eureka Server
 ├── config-server/          # Config Server
@@ -34,20 +34,38 @@ gamehub-platform/
 ├── player-service/         # Player domain service
 ├── tournament-service/     # Tournament domain service
 ├── reward-service/         # Reward domain service
+├── config-repo/            # Externalized service configuration
+├── postman/                # Postman collection and environment
+├── scripts/                # Local setup and simulation scripts
+├── docker-compose.yml      # Local container orchestration
 └── pom.xml                 # Root aggregator POM
 ```
 
 ## Getting Started
 
-### Build All Modules
+### Configure Environment
 
 From the root directory:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update `.env` with local values for JWT and database passwords. The `.env` file is ignored by Git.
+
+### Build All Modules
 
 ```bash
 mvn clean install
 ```
 
-### Setup Databases (Docker, Windows PowerShell)
+### Run With Docker Compose
+
+```bash
+docker compose up --build
+```
+
+### Setup Databases Only (Windows PowerShell)
 
 This project uses three MySQL database containers:
 
@@ -55,92 +73,87 @@ This project uses three MySQL database containers:
 - `mysql-tournament` (`tournament_db`, host port `3308`)
 - `mysql-reward` (`reward_db`, host port `3309`)
 
-From project root:
+From the project root:
 
 ```powershell
 ./scripts/setup-databases.ps1
 ```
 
-Optional flags:
+Useful flags:
 
-- Start all microservices after DB setup:
+- `-StartAllServices`: start all microservices after database setup
+- `-SeedData`: apply idempotent seed data
+- `-TimeoutSeconds 300`: customize health-check timeout
 
-   ```powershell
-   ./scripts/setup-databases.ps1 -StartAllServices
-   ```
-
-- Customize health-check timeout (seconds):
-
-   ```powershell
-   ./scripts/setup-databases.ps1 -TimeoutSeconds 300
-   ```
-
-- Apply seed data (idempotent):
-
-   ```powershell
-   ./scripts/setup-databases.ps1 -SeedData
-   ```
-
-Recommended for first run (so Flyway creates schema first):
+Recommended first run:
 
 ```powershell
 ./scripts/setup-databases.ps1 -StartAllServices -SeedData
 ```
 
-Seed files:
+## Running Services Manually
 
-- `scripts/seed/player-seed.sql`
-- `scripts/seed/tournament-seed.sql`
-- `scripts/seed/reward-seed.sql`
+If you are not using Docker Compose, start services in this order after setting the required environment variables.
 
-### Run Services
+1. Naming Server
 
-Services should be started in the following order:
+```bash
+cd naming-server
+mvn spring-boot:run
+```
 
-1. **Naming Server** (Eureka)
+Verify: `http://localhost:8761`
 
-   ```bash
-   cd naming-server
-   mvn spring-boot:run
-   ```
+2. Config Server
 
-   Verify: http://localhost:8761
+```bash
+cd config-server
+mvn spring-boot:run
+```
 
-2. **Config Server**
+Verify: `http://localhost:8888/actuator/health`
 
-   ```bash
-   cd config-server
-   mvn spring-boot:run
-   ```
+3. API Gateway
 
-   Verify: http://localhost:8888/actuator/health
+```bash
+cd api-gateway
+mvn spring-boot:run
+```
 
-3. **API Gateway**
-   ```bash
-   cd api-gateway
-   mvn spring-boot:run
-   ```
-4. **Business Services** (can be started in parallel)
-   ```bash
-   cd player-service && mvn spring-boot:run
-   cd tournament-service && mvn spring-boot:run
-   cd reward-service && mvn spring-boot:run
-   ```
+4. Business Services
 
-### Verify Deployment
+Start each service from a separate terminal:
 
-- Eureka Dashboard: http://localhost:8761
-- All services should register with Eureka within 30-60 seconds
+```bash
+cd player-service
+mvn spring-boot:run
+```
+
+```bash
+cd tournament-service
+mvn spring-boot:run
+```
+
+```bash
+cd reward-service
+mvn spring-boot:run
+```
+
+## Verification
+
+- Eureka Dashboard: `http://localhost:8761`
+- API Gateway: `http://localhost:8080`
+- Postman assets: `postman/GameHub.postman_collection.json` and `postman/GameHub.postman_environment.json`
 
 ## Running Tests
 
-### Run all tests from root:
+Run all tests from the root directory:
 
 ```bash
 mvn test
 ```
 
-### Run tests for a specific module:
+Run tests for a specific module:
 
 ```bash
 cd <module-name>
@@ -149,24 +162,8 @@ mvn test
 
 ## Technology Stack
 
-- **Spring Boot** 3.2.0
-- **Spring Cloud** 2023.0.0
-- **Java** 17
-- **Maven**
-
-## Development Status
-
-- ✅ Phase 1: Multi-module skeleton and infrastructure foundations
-- ⬜ Phase 2: Player service domain implementation
-- ⬜ Phase 3: Tournament service domain implementation
-- ⬜ Phase 4: Bracket generation and match orchestration
-- ⬜ Phase 5: Reward distribution and wallet management
-- ⬜ Phase 6: Inter-service communication with Feign
-- ⬜ Phase 7: Security and JWT authentication
-- ⬜ Phase 8: Database integration and migrations
-- ⬜ Phase 9: Containerization with Docker
-- ⬜ Phase 10: End-to-end testing
-
-## License
-
-Proprietary - Educational Project
+- Spring Boot 3.2.0
+- Spring Cloud 2023.0.0
+- Java 17
+- Maven
+- Docker Compose
