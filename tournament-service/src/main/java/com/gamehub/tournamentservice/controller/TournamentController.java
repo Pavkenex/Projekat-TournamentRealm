@@ -38,6 +38,11 @@ public class TournamentController {
         TeamRegistrationResponse response = tournamentService.registerTeam(id, request);
         return ResponseEntity.ok(response);
     }
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<TeamRegistrationResponse> approveTeam(@PathVariable("id") Long id, @RequestParam("teamId") Long teamId) {
+        TeamRegistrationResponse response= tournamentService.approveTeam(id, teamId);
+        return ResponseEntity.ok(response);
+    }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<TournamentResponse> updateStatus(

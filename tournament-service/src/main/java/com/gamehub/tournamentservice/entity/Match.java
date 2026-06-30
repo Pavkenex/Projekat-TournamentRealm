@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "match")
+@Table(name = "`match`")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -96,6 +96,15 @@ public class TournamentService {
         Tournament updated = tournamentRepository.save(tournament);
         return mapToResponse(updated);
     }
+    @Transactional
+    public TeamRegistrationResponse approveTeam(Long idTournament, Long teamId) {
+        log.debug("Approving team {} for tournament {}", teamId, idTournament);
+        TournamentTeam tournamentTeam = tournamentTeamRepository.findByTournamentIdAndTeamId(idTournament, teamId)
+                .orElseThrow(() -> new TournamentNotFoundException(
+                        "Team " + teamId + " not found in tournament " + idTournament));
+        tournamentTeam.setApproved(true);
+        return mapToRegistrationResponse(tournamentTeamRepository.save(tournamentTeam)) ;
+    }
 
     // Fallback methods
     private TournamentResponse createTournamentFallback(TournamentCreateRequest request, Exception e) {
@@ -175,4 +184,6 @@ public class TournamentService {
     public boolean isWinnerPlayer(Long tournamentId, Long playerId) {
         return tournamentLifecycleService.isWinnerPlayer(tournamentId, playerId);
     }
+
+
 }

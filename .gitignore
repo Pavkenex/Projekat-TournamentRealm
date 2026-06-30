@@ -25,6 +25,24 @@ buildNumber.properties
 .DS_Store
 Thumbs.db
 
+# AI/Agent
+.opencode/
+.agents/
+.agent/
+.claude/
+.cursor/
+.codex/
+AGENTS.md
+CLAUDE.md
+
+# AI-generated planning/docs
+plans/
+docs/test-scenarios.md
+docs/objasnjenje-projekta-i-test-primeri.md
+
+# Environment
+.env
+
 # Logs
 *.log
 

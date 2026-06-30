@@ -22,14 +22,14 @@ public class BracketController {
     private final MatchService matchService;
 
     @PostMapping("/{tournamentId}/bracket/generate")
-    public ResponseEntity<BracketGenerationResponse> generateBracket(@PathVariable Long tournamentId) {
+    public ResponseEntity<BracketGenerationResponse> generateBracket(@PathVariable("tournamentId") Long tournamentId) {
         log.info("Received request to generate bracket for tournament {}", tournamentId);
         BracketGenerationResponse response = bracketService.generateBracket(tournamentId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/matches/{matchId}")
-    public ResponseEntity<MatchResponse> getMatch(@PathVariable Long matchId) {
+    public ResponseEntity<MatchResponse> getMatch(@PathVariable("matchId") Long matchId) {
         log.info("Received request to get match {}", matchId);
         MatchResponse response = matchService.getMatchById(matchId);
         return ResponseEntity.ok(response);
@@ -37,7 +37,7 @@ public class BracketController {
 
     @PutMapping("/matches/{matchId}/complete")
     public ResponseEntity<MatchResponse> completeMatch(
-            @PathVariable Long matchId,
+            @PathVariable("matchId") Long matchId,
             @Valid @RequestBody MatchCompletionRequest request) {
         log.info("Received request to complete match {} with scores A:{} B:{}", 
                 matchId, request.getScoreA(), request.getScoreB());

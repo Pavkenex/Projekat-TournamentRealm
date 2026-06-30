@@ -143,7 +143,7 @@ services:
     environment:
       SPRING_CONFIG_IMPORT: optional:configserver:${CONFIG_SERVER_URL:-http://config-server:8888}
       NAMING_SERVER_URL: ${NAMING_SERVER_URL:-http://naming-server:8761/eureka}
-      JWT_SECRET: ${JWT_SECRET:-gamehub-super-secret-jwt-key-for-hs256-signing-minimum-32-characters}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your local .env}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
     depends_on:
       config-server:

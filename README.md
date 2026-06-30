@@ -47,6 +47,52 @@ From the root directory:
 mvn clean install
 ```
 
+### Setup Databases (Docker, Windows PowerShell)
+
+This project uses three MySQL database containers:
+
+- `mysql-player` (`player_db`, host port `3307`)
+- `mysql-tournament` (`tournament_db`, host port `3308`)
+- `mysql-reward` (`reward_db`, host port `3309`)
+
+From project root:
+
+```powershell
+./scripts/setup-databases.ps1
+```
+
+Optional flags:
+
+- Start all microservices after DB setup:
+
+   ```powershell
+   ./scripts/setup-databases.ps1 -StartAllServices
+   ```
+
+- Customize health-check timeout (seconds):
+
+   ```powershell
+   ./scripts/setup-databases.ps1 -TimeoutSeconds 300
+   ```
+
+- Apply seed data (idempotent):
+
+   ```powershell
+   ./scripts/setup-databases.ps1 -SeedData
+   ```
+
+Recommended for first run (so Flyway creates schema first):
+
+```powershell
+./scripts/setup-databases.ps1 -StartAllServices -SeedData
+```
+
+Seed files:
+
+- `scripts/seed/player-seed.sql`
+- `scripts/seed/tournament-seed.sql`
+- `scripts/seed/reward-seed.sql`
+
 ### Run Services
 
 Services should be started in the following order:
